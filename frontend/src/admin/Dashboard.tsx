@@ -26,6 +26,11 @@ const tabs: { id: Tab; label: string; icon: typeof User }[] = [
 export default function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>('profile');
 
+  // The one-off "Setup" tab stays in the code but is hidden unless the URL has
+  // ?setup — so it can be re-enabled later without shipping it in the normal UI.
+  const showSetup = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('setup');
+  const visibleTabs = tabs.filter((t) => t.id !== 'setup' || showSetup);
+
   function handleLogout() {
     logout();
     onLogout();
@@ -53,7 +58,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 
       <div className="mx-auto max-w-5xl px-4 py-6">
         <nav className="mb-6 flex flex-wrap gap-2">
-          {tabs.map(({ id, label, icon: Icon }) => (
+          {visibleTabs.map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" onClick={() => setTab(id)}
               className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm transition-colors ${
                 tab === id ? 'border-accent/50 bg-accent/10 text-accent-soft' : 'border-line text-slate-400 hover:text-white'
@@ -70,7 +75,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
         {tab === 'stats' && <StatsEditor />}
         {tab === 'messages' && <MessagesView />}
         {tab === 'analytics' && <AnalyticsView />}
-        {tab === 'setup' && <SeedContent />}
+        {tab === 'setup' && showSetup && <SeedContent />}
       </div>
     </div>
   );

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Wand2, Loader2, CheckCircle2 } from 'lucide-react';
-import type { Project, SpecRow } from '../lib/api';
-import { adminGetProjects, updateProject, createProject } from '../lib/admin-api';
+import type { Project, SpecRow, ExperienceItem } from '../lib/api';
+import {
+  adminGetProjects, updateProject, createProject,
+  adminGetExperience, createExperience, updateExperience,
+} from '../lib/admin-api';
 
 // One-off content filler. Click "Apply" (while logged in) to write polished
 // descriptions, clean tags and a tech-stack table for CityMed and MoneyKa, and to
@@ -65,6 +68,27 @@ const CONTENT: Patch[] = [
   },
 ];
 
+const EXPERIENCE: Omit<ExperienceItem, 'id'>[] = [
+  {
+    kind: 'work',
+    title: 'Full Stack Developer',
+    organization: 'Freelance',
+    period: '2023 — Present',
+    description:
+      'Design and build full-stack web applications end to end — React & Next.js frontends, .NET APIs and PostgreSQL databases — with AI-assisted development for speed and quality. Work so far is mostly my own products (MobiX, CityMed/NurseGo, MoneyKa), plus TUTA Store, a fashion e-commerce site built for a client.',
+    sortOrder: 1,
+  },
+  {
+    kind: 'work',
+    title: 'QA Tester',
+    organization: 'Freelance / Personal Projects',
+    period: '2023 — Present',
+    description:
+      'Manual and functional QA testing, backed by formal QA training. I write test cases, find and report bugs and verify fixes — testing my own web applications end to end across browsers and devices, covering UI, user flows, forms and edge cases before release.',
+    sortOrder: 2,
+  },
+];
+
 export default function SeedContent() {
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<string[]>([]);
@@ -103,6 +127,22 @@ export default function SeedContent() {
           out.push(`⚠ "${patch.match}" not found — skipped`);
         }
       }
+
+      // Experience: update a matching title or create it (idempotent).
+      const experience = await adminGetExperience();
+      for (const entry of EXPERIENCE) {
+        const found = experience.find((x) => x.title.trim().toLowerCase() === entry.title.toLowerCase());
+        if (found) {
+          // eslint-disable-next-line no-await-in-loop
+          await updateExperience(found.id, { ...found, ...entry });
+          out.push(`✓ Experience “${entry.title}” updated`);
+        } else {
+          // eslint-disable-next-line no-await-in-loop
+          await createExperience(entry);
+          out.push(`✓ Experience “${entry.title}” created`);
+        }
+      }
+
       setLog(out);
     } catch (err) {
       setLog([err instanceof Error ? err.message : 'Failed to apply.']);
