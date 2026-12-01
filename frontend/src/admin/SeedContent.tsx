@@ -87,6 +87,15 @@ const EXPERIENCE: Omit<ExperienceItem, 'id'>[] = [
       'Manual and functional QA testing, backed by formal QA training. I write test cases, find and report bugs and verify fixes — testing my own web applications end to end across browsers and devices, covering UI, user flows, forms and edge cases before release.',
     sortOrder: 2,
   },
+  {
+    kind: 'education',
+    title: 'QA / Software Testing',
+    organization: 'Certificate',
+    period: '2024',
+    description:
+      'Completed formal QA & software testing training — test design, writing test cases, bug reporting and the software testing lifecycle.',
+    sortOrder: 2,
+  },
 ];
 
 export default function SeedContent() {

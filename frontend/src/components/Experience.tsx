@@ -1,6 +1,7 @@
 import { Briefcase, GraduationCap } from 'lucide-react';
 import type { ExperienceItem } from '../lib/api';
 import { useReveal } from '../hooks/useReveal';
+import IntroVideoThumb from './IntroVideoThumb';
 
 function Timeline({ title, icon: Icon, items }: { title: string; icon: typeof Briefcase; items: ExperienceItem[] }) {
   if (!items.length) return null;
@@ -52,7 +53,10 @@ export default function Experience({ items }: { items: ExperienceItem[] }) {
 
         <div className="grid gap-10 md:grid-cols-2 md:gap-16">
           <Timeline title="Experience" icon={Briefcase} items={work} />
-          <Timeline title="Education" icon={GraduationCap} items={education} />
+          <div className="space-y-12">
+            <Timeline title="Education" icon={GraduationCap} items={education} />
+            <IntroVideoThumb />
+          </div>
         </div>
       </div>
     </section>
