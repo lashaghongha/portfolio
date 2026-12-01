@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, User, FolderGit2, Wrench, BarChart3, Briefcase, LineChart, Mail, ExternalLink } from 'lucide-react';
+import { LogOut, User, FolderGit2, Wrench, BarChart3, Briefcase, LineChart, Mail, Wand2, ExternalLink } from 'lucide-react';
 import { logout } from '../lib/admin-api';
 import ProfileEditor from './ProfileEditor';
 import ProjectsEditor from './ProjectsEditor';
@@ -8,8 +8,9 @@ import StatsEditor from './StatsEditor';
 import ExperienceEditor from './ExperienceEditor';
 import AnalyticsView from './AnalyticsView';
 import MessagesView from './MessagesView';
+import SeedContent from './SeedContent';
 
-type Tab = 'profile' | 'projects' | 'skills' | 'stats' | 'experience' | 'analytics' | 'messages';
+type Tab = 'profile' | 'projects' | 'skills' | 'stats' | 'experience' | 'analytics' | 'messages' | 'setup';
 
 const tabs: { id: Tab; label: string; icon: typeof User }[] = [
   { id: 'profile', label: 'Profile', icon: User },
@@ -19,6 +20,7 @@ const tabs: { id: Tab; label: string; icon: typeof User }[] = [
   { id: 'stats', label: 'Stats', icon: BarChart3 },
   { id: 'messages', label: 'Messages', icon: Mail },
   { id: 'analytics', label: 'Analytics', icon: LineChart },
+  { id: 'setup', label: 'Setup', icon: Wand2 },
 ];
 
 export default function Dashboard({ onLogout }: { onLogout: () => void }) {
@@ -68,6 +70,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
         {tab === 'stats' && <StatsEditor />}
         {tab === 'messages' && <MessagesView />}
         {tab === 'analytics' && <AnalyticsView />}
+        {tab === 'setup' && <SeedContent />}
       </div>
     </div>
   );
