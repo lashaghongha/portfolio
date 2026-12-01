@@ -1,13 +1,21 @@
 import { useState } from 'react';
 import { Wand2, Loader2, CheckCircle2 } from 'lucide-react';
 import type { Project, SpecRow } from '../lib/api';
-import { adminGetProjects, updateProject } from '../lib/admin-api';
+import { adminGetProjects, updateProject, createProject } from '../lib/admin-api';
 
 // One-off content filler. Click "Apply" (while logged in) to write polished
-// descriptions, clean tags and a tech-stack table for CityMed and MoneyKa.
-// MobiX is left untouched, and existing cover/gallery images are preserved.
-// This whole file + its Dashboard tab can be removed once applied.
-type Patch = { match: string; description: string; tags: string[]; specs: SpecRow[] };
+// descriptions, clean tags and a tech-stack table for CityMed and MoneyKa, and to
+// create the TUTA Store project if it doesn't exist. MobiX is left untouched, and
+// existing cover/gallery images are preserved. Remove this file + its Dashboard
+// tab once applied.
+interface Patch {
+  match: string;
+  description: string;
+  tags: string[];
+  specs: SpecRow[];
+  // present only for projects that should be created when missing
+  create?: { title: string; icon: string; accent: string; liveUrl: string; sortOrder: number };
+}
 
 const CONTENT: Patch[] = [
   {
@@ -41,6 +49,20 @@ const CONTENT: Patch[] = [
       { label: 'Hosting', value: 'Vercel (frontend) · Railway (backend + DB)' },
     ],
   },
+  {
+    match: 'tuta store',
+    create: { title: 'TUTA Store', icon: 'shopping-bag', accent: 'violet', liveUrl: 'https://tutastore.up.railway.app/', sortOrder: 6 },
+    description:
+      'TUTA Store is an online fashion boutique — shoes, bags, clothing and accessories — with a clean, modern storefront. Customers browse by category (shoes, bags, winter collection, sale and more), explore featured and discounted products and shop a curated catalog.\n\n' +
+      'Built on Next.js, it comes with its own admin panel for managing products, categories, prices and promotions.',
+    tags: ['Next.js', 'React', 'E-commerce', 'Admin Panel'],
+    specs: [
+      { label: 'Frontend', value: 'Next.js (React, App Router)' },
+      { label: 'Storefront', value: 'Category browsing, featured & sale products' },
+      { label: 'Admin', value: 'Product / category / price management' },
+      { label: 'Hosting', value: 'Railway' },
+    ],
+  },
 ];
 
 export default function SeedContent() {
@@ -55,14 +77,31 @@ export default function SeedContent() {
       const out: string[] = [];
       for (const patch of CONTENT) {
         const proj = projects.find((p) => p.title.trim().toLowerCase() === patch.match);
-        if (!proj) {
+        if (proj) {
+          const updated: Project = { ...proj, description: patch.description, tags: patch.tags, specs: patch.specs };
+          // eslint-disable-next-line no-await-in-loop
+          await updateProject(proj.id, updated);
+          out.push(`✓ ${proj.title} updated — kept cover + ${proj.gallery.length} gallery photo(s)`);
+        } else if (patch.create) {
+          // eslint-disable-next-line no-await-in-loop
+          const created = await createProject({
+            title: patch.create.title,
+            description: patch.description,
+            icon: patch.create.icon,
+            accent: patch.create.accent,
+            tags: patch.tags,
+            imageUrl: null,
+            gallery: [],
+            specs: patch.specs,
+            repoUrl: '',
+            liveUrl: patch.create.liveUrl,
+            featured: true,
+            sortOrder: patch.create.sortOrder,
+          });
+          out.push(`✓ ${created.title} created`);
+        } else {
           out.push(`⚠ "${patch.match}" not found — skipped`);
-          continue;
         }
-        const updated: Project = { ...proj, description: patch.description, tags: patch.tags, specs: patch.specs };
-        // eslint-disable-next-line no-await-in-loop -- sequential, only two items
-        await updateProject(proj.id, updated);
-        out.push(`✓ ${proj.title} updated — kept cover + ${proj.gallery.length} gallery photo(s)`);
       }
       setLog(out);
     } catch (err) {
@@ -79,9 +118,10 @@ export default function SeedContent() {
           <Wand2 size={18} className="text-accent-soft" /> Fill project content
         </h3>
         <p className="text-sm leading-relaxed text-slate-400">
-          Writes polished descriptions, clean tags and a tech-stack table for <b className="text-slate-200">CityMed</b> and{' '}
-          <b className="text-slate-200">MoneyKa</b>. MobiX is left untouched. Your cover and gallery photos are kept.
-          Photos still need to be uploaded per project in the Projects tab.
+          Fills <b className="text-slate-200">CityMed</b> and <b className="text-slate-200">MoneyKa</b> with polished
+          descriptions, clean tags and a tech-stack table, and creates <b className="text-slate-200">TUTA Store</b> if
+          it&apos;s missing. MobiX is left untouched and existing photos are kept. Upload screenshots per project in the
+          Projects tab.
         </p>
         <button onClick={apply} disabled={busy} className="btn-primary !py-2.5 text-sm disabled:opacity-60">
           {busy ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
@@ -97,9 +137,7 @@ export default function SeedContent() {
         </div>
       )}
 
-      <p className="text-xs text-slate-600">
-        One-off helper — tell me to remove it once you&apos;re happy with the content.
-      </p>
+      <p className="text-xs text-slate-600">One-off helper — tell me to remove it once you&apos;re happy with the content.</p>
     </div>
   );
 }
