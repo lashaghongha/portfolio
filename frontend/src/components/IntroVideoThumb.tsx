@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Play } from 'lucide-react';
+import { Play, Award } from 'lucide-react';
 import VideoModal from './VideoModal';
 
-// Small intro-video thumbnail that opens the video in a modal on click.
+// Small certificate-video thumbnail that opens the video in a modal on click.
 export default function IntroVideoThumb() {
   const [open, setOpen] = useState(false);
 
@@ -10,15 +10,15 @@ export default function IntroVideoThumb() {
     <div>
       <div className="mb-4 flex items-center gap-3">
         <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-accent-glow to-accent text-white shadow-glow">
-          <Play size={16} className="translate-x-0.5" />
+          <Award size={18} />
         </span>
-        <h3 className="text-lg font-bold text-white">Intro video</h3>
+        <h3 className="text-lg font-bold text-white">Certificate</h3>
       </div>
 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Play intro video"
+        aria-label="Play certificate video"
         className="group relative block w-full max-w-xs overflow-hidden rounded-xl border border-line bg-black shadow-card transition-transform hover:-translate-y-0.5"
       >
         <video src="/intro.mp4" muted playsInline preload="metadata" className="aspect-video w-full object-cover opacity-90" />
