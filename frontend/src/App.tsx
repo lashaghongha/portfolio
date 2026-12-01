@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import CursorGlow from './components/CursorGlow';
 import Hero from './components/Hero';
 import About from './components/About';
+import IntroVideo from './components/IntroVideo';
 import Stats from './components/Stats';
 import Projects from './components/Projects';
 import Experience from './components/Experience';
@@ -72,6 +73,7 @@ export default function App() {
         <main>
           <Hero profile={profile} />
           <About profile={profile} />
+          <IntroVideo />
           <Stats stats={stats} />
           <Projects projects={projects} />
           <Experience items={experience} />
