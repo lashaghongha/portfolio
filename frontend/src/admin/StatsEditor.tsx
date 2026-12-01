@@ -20,9 +20,10 @@ function StatRow({ initial, onSaved, onDeleted }: {
   async function save() {
     setBusy(true); setStatus('');
     try {
-      const saved = draft.id == null
-        ? await createStat(draft)
-        : await updateStat(draft.id, { ...draft, id: draft.id });
+      const { id, ...payload } = draft;
+      const saved = id == null
+        ? await createStat(payload)
+        : await updateStat(id, { ...payload, id });
       onSaved(saved);
       setStatus('Saved.');
     } catch (err) {

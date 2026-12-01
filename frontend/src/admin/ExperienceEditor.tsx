@@ -20,9 +20,10 @@ function Row({ initial, onSaved, onDeleted }: {
   async function save() {
     setBusy(true); setStatus('');
     try {
-      const saved = draft.id == null
-        ? await createExperience(draft)
-        : await updateExperience(draft.id, { ...draft, id: draft.id });
+      const { id, ...payload } = draft;
+      const saved = id == null
+        ? await createExperience(payload)
+        : await updateExperience(id, { ...payload, id });
       onSaved(saved);
       setStatus('Saved.');
     } catch (err) {

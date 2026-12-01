@@ -20,9 +20,10 @@ function SkillRow({ initial, onSaved, onDeleted }: {
   async function save() {
     setBusy(true); setStatus('');
     try {
-      const saved = draft.id == null
-        ? await createSkill(draft)
-        : await updateSkill(draft.id, { ...draft, id: draft.id });
+      const { id, ...payload } = draft;
+      const saved = id == null
+        ? await createSkill(payload)
+        : await updateSkill(id, { ...payload, id });
       onSaved(saved);
       setStatus('Saved.');
     } catch (err) {

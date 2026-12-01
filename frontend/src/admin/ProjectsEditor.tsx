@@ -52,11 +52,12 @@ function ProjectCard({ initial, order, onSaved, onDeleted, handleProps, containe
     setBusy(true); setStatus('');
     // Sort order is owned by the list (drag-to-reorder), not this card.
     const sortOrder = order ?? draft.sortOrder;
-    const payload = { ...draft, sortOrder, tags: tagsText.split(',').map((t) => t.trim()).filter(Boolean) };
+    const { id, ...rest } = draft;
+    const payload = { ...rest, sortOrder, tags: tagsText.split(',').map((t) => t.trim()).filter(Boolean) };
     try {
-      const saved = draft.id == null
+      const saved = id == null
         ? await createProject(payload)
-        : await updateProject(draft.id, { ...payload, id: draft.id });
+        : await updateProject(id, { ...payload, id });
       onSaved(saved);
       setStatus('Saved.');
     } catch (err) {
