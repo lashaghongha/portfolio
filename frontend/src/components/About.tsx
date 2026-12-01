@@ -120,6 +120,19 @@ export default function About({ profile }: { profile: Profile | null }) {
           )}
         </div>
       </div>
+
+      {/* Intro video — below the About content, near the CV */}
+      <div className="mx-auto mt-12 max-w-3xl">
+        <div className="relative">
+          <div className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-accent/15 blur-3xl" aria-hidden />
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-black shadow-card">
+            <video controls playsInline preload="metadata" className="aspect-video w-full">
+              <source src="/intro.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
